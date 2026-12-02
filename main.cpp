@@ -70,10 +70,10 @@ namespace fs = std::filesystem;
 // =====================================================================
 struct ObrysInfo {
     int    index        = -1;    // index ve vektoru kontur
-    std::vector<cv::Point> hull; // konvexní obal (doplněná buňka)
-    double plocha       = 0.0;   // px^2
-    double obvod        = 0.0;   // px
-    double kruhovitost  = 0.0;   // 1.0 = ideální kruh
+    std::vector<cv::Point> hull; // konvexní obal (jen pro tvar/kreslení)
+    double plocha       = 0.0;   // px^2, skutečná plocha obrysu (reálné buňky)
+    double obvod        = 0.0;   // px, obvod konvexního obalu
+    double kruhovitost  = 0.0;   // 1.0 = ideální kruh (z konvexního obalu)
     bool   jeBunka      = false;
     cv::Rect  obal;
     cv::Point stred;
@@ -333,20 +333,27 @@ void analyzujKontury(const std::vector<std::vector<cv::Point>>& kontury,
         ObrysInfo info;
         info.index  = static_cast<int>(i);
 
-        // Konvexní obal doplní neúplnou buňku (světlejší část / dírka
-        // uprostřed) na plný tvar, takže se započítá její reálná plocha.
+        // Konvexní obal: použije se jen pro tvar/kruhovitost a kreslení.
+        // Doplní neúplnou buňku (světlejší část) na plný tvar pro VIZUALIZACI.
         cv::convexHull(kontury[i], info.hull);
-        info.plocha = cv::contourArea(info.hull);
-        info.obvod  = cv::arcLength(info.hull, true);
+
+        // Plocha = SKUTEČNÁ plocha obrysu (reálné pixely buněk).
+        // Shluk slepených buněk se počítá jako buňky, ale mezery mezi nimi
+        // (medium) se nezapočítávají, proto NE plocha konvexního obalu.
+        info.plocha = cv::contourArea(kontury[i]);
 
         // Příliš malé = šum; příliš velké = stěna cévy / okraj kruhu
         if (info.plocha < p.minPlochaBunky || info.plocha > p.maxPlochaBunky) {
             continue;
         }
 
-        // Kruhovitost: 1.0 = ideální kruh, blíží se 0 = protáhlý útvar
-        info.kruhovitost = (info.obvod > 0.0)
-            ? (4.0 * CV_PI * info.plocha) / (info.obvod * info.obvod)
+        // Kruhovitost z konvexního obalu (1.0 = ideální kruh). Shluk buněk
+        // zůstane "kulatý", takže se klasifikuje jako buňky, ne jako špína.
+        const double plochaHull = cv::contourArea(info.hull);
+        const double obvodHull  = cv::arcLength(info.hull, true);
+        info.obvod = obvodHull;
+        info.kruhovitost = (obvodHull > 0.0)
+            ? (4.0 * CV_PI * plochaHull) / (obvodHull * obvodHull)
             : 0.0;
 
         info.obal  = cv::boundingRect(info.hull);

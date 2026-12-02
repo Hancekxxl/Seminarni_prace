@@ -5,7 +5,21 @@ Téma: Rozpoznávání buněk a media pomocí OpenCV
 Jazyk: C++
 ===================================================================
 
-1. ZÁKLADNÍ POJMY A KNHOVNA
+0. ÚVOD
+--------------------
+Cílem práce je pomocí knihovny OpenCV automaticky analyzovat snímek
+průřezu cévy: oddělit erytrocyty (červené krvinky) od okolního media
+(krevní plazmy) a spočítat procentuální zastoupení obou složek.
+Vstupem je šedotónový mikroskopický snímek, výstupem je obrázek s
+vyznačenými buňkami, tabulka výsledků (CSV) a procentuální poměr
+buněk a media.
+
+Program je napsaný v jazyce C++ s využitím knihovny OpenCV a sestavuje
+se pomocí CMake. Zpracování probíhá v šesti krocích, které jsou popsány
+níže (kapitola 2). Výsledky na sadě testovacích snímků jsou shrnuty
+v kapitole 3.
+
+1. ZÁKLADNÍ POJMY A KNIHOVNA
 ---------------------------
 * OpenCV (Open Source Computer Vision Library): 
   Otevřená C++ knihovna určená pro počítačové vidění a zpracování obrazu.
@@ -58,10 +72,13 @@ Jazyk: C++
      souvislé křivky jednotlivých objektů pomocí cv::findContours.
 
 5) Doplnění a klasifikace buněk
-   - Každý obrys se doplní konvexním obalem (cv::convexHull): buňka,
-     která je „skoro kruh, ale část je světlejší“, se dopočítá na plný tvar.
-   - Z doplněného tvaru se spočítá plocha (cv::contourArea), obvod
-     (cv::arcLength) a kruhovitost.
+   - Konvexní obal (cv::convexHull) slouží k posouzení tvaru a ke kreslení:
+     doplní buňku, která je „skoro kruh, ale část je světlejší“, na plný tvar.
+   - Plocha buňky se ale počítá ze skutečného obrysu (cv::contourArea),
+     ne z konvexního obalu: slepený shluk buněk se tak započítá celý jako
+     buňky, ale mezery mezi jednotlivými buňkami (= medium) se nezapočítají.
+   - Kruhovitost se počítá z konvexního obalu, aby shluk buněk zůstal
+     „kulatý“ a nebyl vyřazen jako šum.
    - Obrys se považuje za buňku, pokud jeho plocha leží v povoleném
      rozmezí a kruhovitost je dostatečně vysoká (erytrocyty jsou kulaté).
    - Součet ploch všech buněk = celkový obsah buněk.
@@ -72,3 +89,56 @@ Jazyk: C++
    - Výsledek se uloží jako obrázek s vyznačenými buňkami (zeleně jako
      doplněné konvexní obaly, červeně nezařazené obrysy), CSV souhrn
      (plocha, obvod, kruhovitost, typ) a vypíše se do konzole.
+
+
+3. VÝSLEDKY
+--------------------------------------
+
+Na vzorovém snímku vzorek.jpg (1024×1024 px):
+
+- Pracovní kruh: poloměr 512 px (50 % kratší strany)
+- Práh z histogramu: 144 (peaky intenzit 33 a 231)
+- Počet buněk: 86
+- Plocha buněk: 388 227 px → 47,1 % (vůči ploše kruhu)
+- Plocha media: 435 323 px → 52,9 %
+
+Přehled všech testovacích snímků (procento = plocha buněk vůči ploše kruhu):
+
+| Vzorek      | Práh | Buněk | % buněk |
+|-------------|------|-------|---------|
+| vzorek.jpg  | 144  | 86    | 47,1 %  |
+| vzorek2     | 141  | 81    | 43,4 %  |
+| vzorek3     | 191  | 58    | 14,6 %  |
+| vzorek4     | 146  | 58    | 27,7 %  |
+| vzorek5     | 151  | 43    | 20,0 %  |
+| vzorek6     | 155  | 90    | 24,9 %  |
+| vzorek7     | 148  | 52    | 26,4 %  |
+| vzorek8     | 152  | 53    | 27,4 %  |
+| vzorek9     | 169  | 49    | 23,4 %  |
+| vzorek10    | 154  | 54    | 24,9 %  |
+
+
+4. ZÁVĚR
+--------------------------------------
+Program úspěšně segmentuje erytrocyty od media v průřezu cévy. Celá
+pipeline (grayscale → kruhová oblast → práh z histogramu → morfologie →
+watershed → findContours → klasifikace) je funkční a dává konzistentní
+výsledky na všech deseti testovacích snímcích.
+
+Klíčové vlastnosti řešení:
+
+- Práh se určuje automaticky z histogramu (údolí mezi peaky buněk a pozadí),
+  takže program nevyžaduje ruční nastavení pro každý snímek.
+- Watershed rozdělí dotýkající se buňky, takže se nezapočítávají jako jeden
+  útvar.
+- Slepené shluky buněk se započítávají do obsahu buněk svojí skutečnou
+  plochou (mezery mezi buňkami = medium se nezapočítávají).
+
+Omezení a možná rozšíření:
+
+- U snímků s nevýrazným bimodálním histogramem může být automatický práh
+  méně přesný.
+- Silně slepené shluky zůstávají jako jeden obrys; pro přesné rozdělení by
+  bylo možné watershed dále dolaďovat.
+- Pro ověření přesnosti by bylo vhodné porovnat výsledky s ručním
+  (referenčním) počtem buněk.

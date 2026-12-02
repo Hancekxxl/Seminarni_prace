@@ -7,8 +7,8 @@
     "repo": "https://github.com/Hancekxxl/Seminarni_prace",
     "vzorovy_obrazek": "vzorek.jpg"
   },
-  "posledni_aktualizace": "2026-11-17",
-  "stav": "rozpracovano",
+  "posledni_aktualizace": "2026-12-02",
+  "stav": "dokonceno",
   "hotovo": [
     {
       "id": 1,
@@ -69,36 +69,39 @@
       "popis": "Test na vsech vzorcich",
       "soubor": "vzorky/",
       "poznamka": "10 snimku, vysledky v sekci vysledek"
+    },
+    {
+      "id": 11,
+      "popis": "CMake soubor pro sestaveni a spusteni",
+      "soubor": "CMakeLists.txt",
+      "poznamka": "cmake -S . -B build; cil run spusti program na vzorku; overeno sestaveni i beh (OpenCV 5.1, jen moduly core/imgproc/imgcodecs/highgui kvuli opencv_viz/VTK)"
+    },
+    {
+      "id": 12,
+      "popis": "Omezeni slucovani shluku konvexnim obalem",
+      "soubor": "main.cpp",
+      "poznamka": "plocha bunky ze skutecneho obrysu (cv::contourArea), ne z konvexniho obalu; shluky slepenych bunek se pocitaji jako bunky, mezery mezi nimi = medium"
+    },
+    {
+      "id": 13,
+      "popis": "Doladeni a overeni parametru",
+      "soubor": "Parametry.h",
+      "poznamka": "polomerKruhu, prahJader, minKruhovitost overeny na 10 vzorcich, hodnoty ponechany"
+    },
+    {
+      "id": 14,
+      "popis": "Zaverecna zprava semestralni prace",
+      "soubor": "README.md",
+      "poznamka": "uvod, teorie, postup, vysledky (10 vzorku), zaver"
     }
   ],
   "todo": [
     {
       "id": 1,
-      "popis": "Omezit slucovani shluku konvexnim obalem",
-      "soubor": "main.cpp",
-      "priorita": "vysoka",
-      "poznamka": "konvexni obal splacne i 2-7 slepenych bunek do jednoho velkeho kruhu (plocha > 7000 px = shluk)"
-    },
-    {
-      "id": 2,
-      "popis": "Doladit parametry",
-      "soubor": "main.cpp",
-      "priorita": "stredni",
-      "poznamka": "polomerKruhu, prahJader, minKruhovitost"
-    },
-    {
-      "id": 3,
-      "popis": "Sepsat zaverecnou zpravu semestralni prace",
-      "soubor": "README.md",
-      "priorita": "stredni",
-      "poznamka": "formalni text: uvod, teorie, postup, vysledky, zaver"
-    },
-    {
-      "id": 4,
       "popis": "Otestovat robustnost na dalsich vzorcich",
       "soubor": null,
       "priorita": "nizka",
-      "poznamka": "porovnat s rucnim poctem (ground truth)"
+      "poznamka": "porovnat s rucnim poctem bunek (ground truth), vyzaduje lidske pocitani"
     }
   ],
   "vysledek": {
@@ -106,9 +109,9 @@
     "polomer_kruhu_px": 512,
     "pouzity_prah": 144,
     "peaky": [33, 231],
-    "pocet_bunek": 87,
-    "plocha_bunek_px": 424591,
-    "procento_bunek": 51.6,
-    "procento_media": 48.4
+    "pocet_bunek": 86,
+    "plocha_bunek_px": 388227,
+    "procento_bunek": 47.1,
+    "procento_media": 52.9
   }
 }
