@@ -30,6 +30,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace fs = std::filesystem;
@@ -459,6 +460,46 @@ void zapisSouhrn(const fs::path& slozka,
 }
 
 // ---------------------------------------------------------------------
+// Automatický náhled: spojí všechny kroky zpracování do jednoho obrázku
+// s popisky (vedle sebe) pro rychlou vizuální kontrolu celé pipeline.
+// ---------------------------------------------------------------------
+cv::Mat vytvorNahled(const std::vector<std::pair<std::string, cv::Mat>>& kroky,
+                     int cilovaVyska = 400) {
+    const int okrajPopisku = 24;  // pruh nad obrázkem pro text popisku
+
+    cv::Mat nahled;
+    for (const auto& krok : kroky) {
+        // Převod do BGR (šedotónové mezivýstupy) a zmenšení na jednotnou výšku.
+        cv::Mat bgr;
+        if (krok.second.channels() == 1) {
+            cv::cvtColor(krok.second, bgr, cv::COLOR_GRAY2BGR);
+        } else {
+            bgr = krok.second;
+        }
+
+        const double meritko = static_cast<double>(cilovaVyska) / bgr.rows;
+        const int    sirka   = static_cast<int>(bgr.cols * meritko + 0.5);
+
+        cv::Mat zmena;
+        cv::resize(bgr, zmena, cv::Size(sirka, cilovaVyska));
+
+        // Dlaždice = popis nahoře + obrázek pod ním.
+        cv::Mat dlazdice(cilovaVyska + okrajPopisku, sirka,
+                         CV_8UC3, cv::Scalar(40, 40, 40));
+        cv::putText(dlazdice, krok.first, cv::Point(6, 16),
+                    cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(255, 255, 255), 1);
+        zmena.copyTo(dlazdice(cv::Rect(0, okrajPopisku, sirka, cilovaVyska)));
+
+        if (nahled.empty()) {
+            nahled = dlazdice;
+        } else {
+            cv::hconcat(nahled, dlazdice, nahled);
+        }
+    }
+    return nahled;
+}
+
+// ---------------------------------------------------------------------
 // HLAVNÍ PROGRAM
 // ---------------------------------------------------------------------
 int main(int argc, char** argv) {
@@ -572,9 +613,16 @@ int main(int argc, char** argv) {
 
     if (maGui) {
         try {
-            cv::imshow("Maska", cistaMaska);
-            cv::imshow("Oddeleno", oddelena);
-            cv::imshow("Vysledek", vysledek);
+            // Všechny kroky pipeline v jednom okně (vedle sebe s popisky).
+            const std::vector<std::pair<std::string, cv::Mat>> kroky = {
+                {"1) Sedy",     sedy},
+                {"2) Maska",    maska},
+                {"3) Cista",    cistaMaska},
+                {"4) Oddeleno", oddelena},
+                {"5) Vysledek", vysledek}
+            };
+            cv::Mat nahled = vytvorNahled(kroky);
+            cv::imshow("Nahled (kroky 1-5)", nahled);
             cv::waitKey(0);
         } catch (const cv::Exception& e) {
             std::cerr << "Nahled nelze zobrazit: " << e.what() << "\n";

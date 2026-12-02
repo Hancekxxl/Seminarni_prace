@@ -93,6 +93,12 @@
       "popis": "Zaverecna zprava semestralni prace",
       "soubor": "README.md",
       "poznamka": "uvod, teorie, postup, vysledky (10 vzorku), zaver"
+    },
+    {
+      "id": 15,
+      "popis": "Spojeny automaticky nahled",
+      "soubor": "main.cpp",
+      "poznamka": "vsech 5 kroku pipeline (sedy, maska, cista, oddeleno, vysledek) v jednom okne s popisky"
     }
   ],
   "todo": [

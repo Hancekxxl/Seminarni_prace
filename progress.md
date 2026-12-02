@@ -33,6 +33,7 @@ Mezipaměť stavu projektu: co je hotové a co ještě zbývá udělat.
 | 12 | Omezení slučování shluků konvexním obalem | `main.cpp` | plocha buňky ze skutečného obrysu, ne z konvexního obalu (shluky = buňky, mezery = medium) |
 | 13 | Doladění a ověření parametrů | `Parametry.h` | `polomerKruhu`, `prahJader`, `minKruhovitost` ověřeny na 10 vzorcích, hodnoty ponechány |
 | 14 | Závěrečná zpráva práce | `README.md` | úvod, teorie, postup, výsledky (10 vzorků), závěr |
+| 15 | Spojený automatický náhled | `main.cpp` | všech 5 kroků pipeline (šedý, maska, čistá, odděleno, výsledek) v jednom okně s popisky |
 
 ## Bude ještě udělat
 
